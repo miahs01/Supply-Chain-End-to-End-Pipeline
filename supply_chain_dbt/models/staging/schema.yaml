@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: stg_shipments
+    columns:
+      - name: shipment_id
+        tests:
+          - unique
+          - not_null
+      - name: status
+        tests:
+          - accepted_values:
+              values: ['IN_TRANSIT', 'DELIVERED', 'DELAYED', 'AT_PORT']
+      - name: location
+        tests:
+          - not_null
