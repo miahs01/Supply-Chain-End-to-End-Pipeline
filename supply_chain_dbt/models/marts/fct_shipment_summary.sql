@@ -1,16 +1,19 @@
-WITH base AS (
-    SELECT * FROM {{ ref('stg_shipments') }}
+with base as (
+    select * from {{ ref('stg_shipments') }}
 )
 
-SELECT
+select
     location,
     date,
-    COUNT(shipment_id)                          AS total_shipments,
-    COUNT(DISTINCT shipment_id)                 AS unique_shipments,
-    SUM(CASE WHEN status = 'DELIVERED' THEN 1 ELSE 0 END) AS delivered_count,
-    SUM(CASE WHEN is_delayed = TRUE THEN 1 ELSE 0 END)    AS delayed_count,
-    ROUND(SUM(weight_kg), 2)                    AS total_weight_kg,
-    ROUND(SUM(CASE WHEN status = 'DELIVERED' THEN 1 ELSE 0 END) 
-        / COUNT(shipment_id) * 100, 1)          AS delivery_rate_pct
-FROM base
-GROUP BY location, date
+    count(shipment_id) as total_shipments,
+    count(distinct shipment_id) as unique_shipments,
+    sum(case when status = 'DELIVERED' then 1 else 0 end) as delivered_count,
+    sum(case when is_delayed = true then 1 else 0 end) as delayed_count,
+    round(sum(weight_kg), 2) as total_weight_kg,
+    round(
+        sum(case when status = 'DELIVERED' then 1 else 0 end) * 100.0
+        / count(shipment_id),
+        1
+    ) as delivery_rate_pct
+from base
+group by location, date
